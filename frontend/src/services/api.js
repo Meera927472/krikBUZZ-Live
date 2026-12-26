@@ -1,5 +1,5 @@
 
-const API_BASE = 'https://krikbuzz-live-1-5cje.onrender.com';
+export const API_BASE = 'https://krikbuzz-live-1-5cje.onrender.com';
 
 export async function api(path, body, token) {
   const res = await fetch(API_BASE + '/api' + path, {

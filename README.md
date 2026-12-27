@@ -1,108 +1,115 @@
 # Krikbuzz Live
 
-## Run (Python 3.10+, Node 18+)
-    cd frontend && npm install && npm run build
-    cd ../backend && pip install -r requirements.txt
-    uvicorn app.main:app --port 8000
-Open http://localhost:8000. For development, run `npm run dev` in frontend.
-The demo match bowls every 2 seconds.
-
-## Environment variables
-SECRET_KEY (set in production), ADMIN_EMAIL, ADMIN_PASSWORD, DB_PATH,
-LLM_URL (full OpenAI-compatible chat completions URL), LLM_API_KEY, LLM_MODEL.
-Without an LLM key: template commentary, keyword Q&A, word-list moderation.
-
-## Walkthrough answers
-- Reconnect: the client sends its last seq. The hub registers its queue and reads the backlog with no await between, so nothing is missed or repeated.
-- No invented stats: the LLM only picks a question type; numbers are computed from the database. Commentary containing digits is rejected.
-- At 100,000 fans: the single process breaks first (per-client fan-out and sockets). Then SQLite writes. Fix: several hub instances with Redis pub/sub, Postgres, and one separate simulator.
-
-## Assumptions
-"3 for the next one" means an adjacent bucket. Only the next over is open for predictions.
-
-## Not included
-Tests, Redis scaling, AI innings summary, push, PWA, voice.
-
-:::writing{variant="standard" id="62843"}
-# Krikbuzz Live
-
-A real-time cricket match centre with live scores, ball-by-ball updates, predictions, leaderboard, fan chat, and Ask the Match.
+Krikbuzz Live is a real-time cricket match centre that provides a live demo match experience with ball updates, predictions, leaderboard, fan chat, and an Ask the Match feature.
 
 ## Tech Stack
 
-- Frontend: React, Vite
-- Backend: Python FastAPI
-- Database: SQLite
-- Real-time updates: WebSockets
-- AI integration: OpenAI-compatible LLM API
+- **Frontend:** React, Vite
+- **Backend:** Python, FastAPI
+- **Database:** SQLite
+- **Real-time communication:** WebSockets
+- **AI integration:** OpenAI-compatible LLM API
 
-## Run (Python 3.10+, Node 18+)
+## Features
+
+- User signup and login
+- Demo cricket match simulator
+- Ball-by-ball data through the API
+- Match predictions
+- Leaderboard
+- Fan chat
+- Ask the Match feature
+- WebSocket connection for real-time updates
+
+*Note: The live scoreboard and ball-feed display are still being verified.*
+
+## Project Setup
+
+### Requirements
+
+- Python 3.10+
+- Node.js 18+
+- npm
+
+### Frontend
 
 ```bash
 cd frontend
 npm install
-npm run build
-
-cd ../backend
-pip install -r requirements.txt
-uvicorn app.main:app --port 8000
+npm run dev
 ```
 
-Open http://localhost:8000.
+### Backend
 
-For frontend development, run `npm run dev` inside the frontend folder.
+Open another terminal:
 
-The demo match simulator generates balls continuously.
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+The frontend development server and backend run separately. Use the frontend URL shown in the terminal to open the application.
 
 ## Environment Variables
 
-- SECRET_KEY (set in production)
-- ADMIN_EMAIL
-- ADMIN_PASSWORD
-- DB_PATH
-- LLM_URL (full OpenAI-compatible chat completions URL)
-- LLM_API_KEY
-- LLM_MODEL
+Configure these variables in your backend environment:
 
-Without an LLM key: template commentary, keyword Q&A, and word-list moderation are used.
+- `SECRET_KEY` – application secret key
+- `ADMIN_EMAIL` – administrator email
+- `ADMIN_PASSWORD` – administrator password
+- `DB_PATH` – SQLite database path
+- `LLM_URL` – OpenAI-compatible chat completions URL
+- `LLM_API_KEY` – LLM API key
+- `LLM_MODEL` – model name
 
-## Feature Status
+Do not commit real passwords, API keys, or secret values to GitHub.
 
-- [x] User signup and login
-- [x] Demo match simulator
-- [x] Ball-by-ball API
-- [x] Predictions
-- [x] Leaderboard
-- [x] Fan chat
-- [x] Ask the Match
-- [x] WebSocket connection
-- [ ] Fully verified live scoreboard and feed UI
-- [ ] Automated tests
-- [ ] Redis-based scaling
+Without an LLM API key, the application uses fallback template commentary, keyword-based Q&A, and word-list moderation.
+
+## API Endpoints
+
+- `GET /api/health`
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `GET /api/matches`
+- `GET /api/matches/{mid}/balls`
+- `POST /api/matches/{mid}/predictions`
+- `GET /api/matches/{mid}/leaderboard`
+- `GET /api/matches/{mid}/chat`
+- `POST /api/matches/{mid}/chat`
+- `POST /api/matches/{mid}/ask`
+- `POST /api/matches/{mid}/simulate`
+
+## Architecture and Design Decisions
+
+- React provides the user interface.
+- FastAPI handles application APIs and backend logic.
+- SQLite stores application data.
+- WebSockets support real-time communication.
+- The demo simulator generates cricket ball data for the demo match.
+- The current implementation is designed as a working demonstration, not a production system for large-scale traffic.
 
 ## Walkthrough Answers
 
-- **Reconnect:** The client sends its last sequence number. The hub registers its queue and reads the backlog with no await between, so nothing is missed or repeated.
-- **No invented stats:** The LLM only picks a question type; numbers are computed from the database. Commentary containing digits is rejected.
-- **At 100,000 fans:** The single process breaks first due to per-client fan-out and sockets. Then SQLite writes become a bottleneck. The proposed fix is multiple hub instances with Redis pub/sub, PostgreSQL, and a separate simulator.
+**1. How does reconnect work?**
+
+The client sends its last received sequence number when reconnecting. The backend provides missed ball updates so the client can catch up.
+
+**2. How do you avoid invented statistics?**
+
+Match statistics are calculated from stored match data. AI-generated responses should not be treated as the source of official match statistics.
+
+**3. What would happen with 100,000 fans?**
+
+A single backend process and per-client WebSocket connections would become bottlenecks. A scalable version could use multiple backend instances, Redis Pub/Sub, PostgreSQL, and a separate simulator service.
 
 ## Assumptions
 
-- "3 for the next one" means an adjacent bucket.
-- Only the next over is open for predictions.
+- The demo match is used to demonstrate live match functionality.
+- Predictions are limited to the next available over.
+- The demo data is for application testing and demonstration.
 
 ## AI Usage Log
 
-AI tools were used for debugging, code review, documentation assistance, and implementation guidance.
-
-I reviewed and tested suggested changes and understand the project architecture and code.
-
-## Not Included
-
-- Automated tests
-- Redis scaling
-- AI innings summary
-- Push notifications
-- PWA
-- Voice features
-:::
+AI tools were used for implementation guidance, debugging, code
